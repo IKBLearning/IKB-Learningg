@@ -268,3 +268,4 @@ input[type=range]{width:100%;accent-color:var(--secondary)}
 .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
 .checks label{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:var(--r-ctl);padding:.55em .8em;margin:0;cursor:pointer;background:var(--surface)}
 .fav-prev{height:48px;width:48px;object-fit:contain;background:var(--tint-n);border-radius:8px;padding:4px;border:1px solid var(--line)}
+.demo{display:none}

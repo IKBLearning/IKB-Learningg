@@ -5,7 +5,7 @@
    Ambil nilainya dari Supabase: Project Settings > API (Project URL dan anon key).
    =================================================================== */
 window.IKB_CONFIG={
-  SUPABASE_URL:'https://YOUR-PROJECT-REF.supabase.co',
+  SUPABASE_URL:'https://uuzgozhfxvwqvybwdohc.supabase.co',
   SUPABASE_ANON_KEY:'YOUR-ANON-PUBLIC-KEY',
   EMAIL_DOMAIN:'ikblearning.id'   // login "admin" otomatis menjadi admin@ikblearning.id
 };

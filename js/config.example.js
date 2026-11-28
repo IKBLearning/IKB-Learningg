@@ -6,6 +6,6 @@
    =================================================================== */
 window.IKB_CONFIG={
   SUPABASE_URL:'https://uuzgozhfxvwqvybwdohc.supabase.co',
-  SUPABASE_ANON_KEY:'YOUR-ANON-PUBLIC-KEY',
+  SUPABASE_ANON_KEY:'sb_publishable_6PqLUC_d9qVL330l62mX6A_kzA93t1d',
   EMAIL_DOMAIN:'ikblearning.id'   // login "admin" otomatis menjadi admin@ikblearning.id
 };

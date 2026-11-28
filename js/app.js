@@ -5,8 +5,8 @@
 
 /* ===================== KONFIGURASI (dibaca dari js/config.js) ===================== */
 const CFG=window.IKB_CONFIG||{};
-const SUPABASE_URL=CFG.SUPABASE_URL||'';
-const SUPABASE_ANON_KEY=CFG.SUPABASE_ANON_KEY||'';
+const SUPABASE_URL=CFG.SUPABASE_URL||'https://igorxndfjzxtuvjxeuod.supabase.co';
+const SUPABASE_ANON_KEY=CFG.SUPABASE_ANON_KEY||'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlnb3J4bmRmanp4dHV2anhldW9kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NjQ1NjMsImV4cCI6MjExMTM0MDU2M30.CtKn3miJkN4Mnh6TVtCJBRvBT4_DPQyc1Ak9AiTlxTY';
 const EMAIL_DOMAIN=CFG.EMAIL_DOMAIN||'ikblearning.id';
 const BUCKET='assets';
 const CONFIGURED=!!SUPABASE_URL&&!!SUPABASE_ANON_KEY&&!/YOUR-/.test(SUPABASE_URL+SUPABASE_ANON_KEY);
@@ -30,9 +30,9 @@ const DEFAULT_CONTENT={siteName:'ikb learning',tagline:'Pusat Pembelajaran Optim
   registrationTitle:'Pendaftaran Kelas Optimalisasi Pemasaran',registrationBtnLabel:'Buka Form Pendaftaran Peserta',registrationUrl:'https://docs.google.com/forms',
   registrationDesc:'Lengkapi data diri Anda melalui formulir Google Form resmi untuk mendaftar kelas Optimalisasi Pemasaran (Optimasi Profil, Mengelola Konten, dan Copywriting).',
   profile:'ikb learning adalah pusat pembelajaran praktis yang berfokus pada Optimalisasi Pemasaran untuk membantu pelaku usaha dan profesional membangun kehadiran digital yang kuat.',
-  email:'akademik@ikblearning.id',phone:'+62 812-8899-2026',whatsapp:'6281288992026',address:'Menara Cakrawala Lt. 12, Jl. M.H. Thamrin No. 9, Jakarta Pusat',certTitle:'Program Optimalisasi Pemasaran',certSignatory:'',certRole:'Pengelola Program'};
+  email:'akademik@ikblearning.id',phone:'+62 812-8899-2026',whatsapp:'6281288992026',address:'Menara Cakrawala Lt. 12, Jl. M.H. Thamrin No. 9, Jakarta Pusat'};
 const DEFAULT_THEME={primary:'#0F4C97',secondary:'#12A5A8',accent:'#F5A01C',dark:'#0B2E66',bg:'#F2F7FA',surface:'#FFFFFF',text:'#102A43',
-  font:'Plus Jakarta Sans',headingFont:'',fontScale:1,radius:'medium',nav:'light',navSticky:true,animations:true,fabWa:true,
+  font:'Plus Jakarta Sans',headingFont:'',fontScale:1,radius:'medium',nav:'light',navSticky:true,animations:true,
   sections:{hero:true,pendaftaran:true,materi:true,kuis:true,profil:true},
   branding:{siteTitle:'',logoUrl:'',logoPath:'',faviconUrl:'',faviconPath:''}};
 const PRESETS={
@@ -181,18 +181,17 @@ const ICON={
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
   db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-  award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14.5 7 22l5-3 5 3-1.5-7.5"/>',
   menu:'<path d="M3 6h18M3 12h18M3 18h18"/>'};
 const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 const NAV={
-  peserta:[['dashboard','Dashboard','home'],['materi','Materi','book'],['kuis','Kuis','quiz'],['assessment','Assessment','check'],['nilai','Nilai Saya','chart'],['sertifikat','Sertifikat','award'],['profil','Profil Saya','user']],
+  peserta:[['dashboard','Dashboard','home'],['materi','Materi','book'],['kuis','Kuis','quiz'],['assessment','Assessment','check'],['nilai','Nilai Saya','chart'],['profil','Profil Saya','user']],
   instruktur:[['dashboard','Dashboard','home'],['kelola','Kelola Konten','edit'],['peserta','Peserta','users'],['profil','Profil Saya','user']],
   mentor:[['dashboard','Dashboard','home'],['peserta','Peserta dan Catatan','users'],['materi','Katalog Materi','book'],['profil','Profil Saya','user']],
   admin:[['dashboard','Dashboard','home'],['kelola','Kelola Konten','edit'],['peserta','Peserta','users'],['pengguna','Pengguna','users'],['pengaturan','Pengaturan Website','gear'],['sistem','Sistem dan Log','db'],['profil','Profil Saya','user']],
   it:[['dashboard','Dashboard','home'],['pengguna','Akun Pengguna','users'],['sistem','Sistem dan Log','db'],['profil','Profil Saya','user']]};
 const ACCESS={dashboard:['peserta','instruktur','mentor','admin','it'],profil:['peserta','instruktur','mentor','admin','it'],
   materi:['peserta','instruktur','mentor','admin'],kuis:['peserta','instruktur','admin'],assessment:['peserta','instruktur','admin'],
-  item:['peserta','instruktur','mentor','admin'],nilai:['peserta'],sertifikat:['peserta','instruktur','mentor','admin'],kelola:['instruktur','admin'],peserta:['instruktur','mentor','admin'],
+  item:['peserta','instruktur','mentor','admin'],nilai:['peserta'],kelola:['instruktur','admin'],peserta:['instruktur','mentor','admin'],
   pengguna:['admin','it'],pengaturan:['admin'],sistem:['it','admin']};
 
 function stats(userId){
@@ -232,7 +231,7 @@ async function route(silent){
   if(!ACCESS[name]||!ACCESS[name].includes(u.role)){
     return shell('Akses ditolak','<div class="empty"><h2>Anda tidak punya akses ke halaman ini</h2><p>Hubungi admin bila Anda merasa ini keliru.</p><a class="btn" href="#/dashboard">Kembali ke dashboard</a></div>','dashboard');
   }
-  const P={dashboard,materi:()=>listPage('materi'),kuis:()=>listPage('kuis'),assessment:()=>listPage('assessment'),item:()=>itemPage(arg),nilai,sertifikat:()=>sertifikat(arg),kelola,peserta:()=>pesertaPage(arg),pengguna,pengaturan:()=>pengaturan(arg),sistem,profil};
+  const P={dashboard,materi:()=>listPage('materi'),kuis:()=>listPage('kuis'),assessment:()=>listPage('assessment'),item:()=>itemPage(arg),nilai,kelola,peserta:()=>pesertaPage(arg),pengguna,pengaturan:()=>pengaturan(arg),sistem,profil};
   try{await P[name]();}catch(e){console.error(e);if(tok===routeToken)toast(errMsg(e),'err');}
 }
 window.addEventListener('hashchange',()=>route());
@@ -278,7 +277,6 @@ function landing(page){
   const cats=[...new Set(mats.map(i=>i.category).filter(Boolean))];
   const wa=String(s.whatsapp||'').replace(/\D/g,''),go=u?'#/dashboard':'#/login';
   const dl=k=>`style="--d:${k*90}ms"`;
-  const fab=(wa&&db.theme.fabWa!==false?`<a class="fab fab-wa" href="https://wa.me/${wa}?text=${encodeURIComponent('Halo '+s.siteName+', saya ingin bertanya tentang pelatihan.')}" target="_blank" rel="noopener" aria-label="Chat via WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg><span>Chat kami</span></a>`:'')+`<button class="fab fab-top" id="toTop" type="button" aria-label="Kembali ke atas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>`;
   const matCard=(i,k)=>`<article class="pcard reveal" ${dl(k)} data-cat="${esc(i.category||'')}"><span class="badge teal">${esc(i.category||'Materi')}</span><h3>${esc(i.title)}</h3><p>${esc(i.description)}</p>
     ${(i.checklist||[]).length?`<ul class="check">${i.checklist.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
     <button class="btn teal sm" data-open="${i.id}">${i.source==='pdf'?'Buka dokumen PDF':'Buka materi'}</button></article>`;
@@ -323,9 +321,8 @@ function landing(page){
     <div class="prof-r"><h3>Hubungi Kami</h3><p>Butuh bantuan terkait pendaftaran peserta, materi pelatihan, atau jadwal assessment? Hubungi kami lewat kontak resmi berikut.</p>
       <dl><dt>Alamat</dt><dd>${esc(s.address)}</dd><dt>Telepon / WhatsApp</dt><dd>${esc(s.phone)}</dd><dt>Email resmi</dt><dd><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></dd></dl>
       ${wa?`<a class="btn orange" style="justify-content:center" href="https://wa.me/${wa}" target="_blank" rel="noopener">Chat via WhatsApp</a>`:''}</div></div></section>`;
-  h+=`</main><footer class="pfoot">&copy; ${new Date().getFullYear()} ${esc(s.siteName)}. ${esc(s.tagline)}</footer>${fab}`;
+  h+=`</main><footer class="pfoot">&copy; ${new Date().getFullYear()} ${esc(s.siteName)}. ${esc(s.tagline)}</footer>`;
   app.innerHTML=h;
-  const tt=$('#toTop');if(tt){tt.onclick=()=>window.scrollTo({top:0,behavior:REDUCED()?'auto':'smooth'});tt.classList.toggle('show',window.scrollY>420);}
   const filt=()=>{const q=$('#pub-q').value.toLowerCase(),on=$('#pills .on'),c=on?on.dataset.pill:'';
     $$('#pub-mat .pcard').forEach(a=>a.classList.toggle('hidden',(c&&a.dataset.cat!==c)||!a.textContent.toLowerCase().includes(q)));};
   const pq=$('#pub-q');if(pq)pq.oninput=filt;
@@ -375,9 +372,8 @@ function dashboard(){
     b=`<div class="welcome"><div><h2>Halo, ${esc(u.name)}</h2><p>${s.done} dari ${s.total} konten selesai. ${s.pct===100?'Semua selesai, kerja bagus.':'Lanjutkan dari materi berikutnya.'}</p></div></div>
     ${statCards([[s.pct+'%','Progres belajar'],[s.done+'/'+s.total,'Konten selesai'],[s.avg===null?'-':s.avg,'Rata-rata nilai']])}
     <div class="card" style="margin-bottom:18px"><div class="bar"><i style="width:${s.pct}%"></i></div></div>
-    ${certBanner(s)}<div class="pagehead"><h2>Lanjutkan belajar</h2></div>
+    <div class="pagehead"><h2>Lanjutkan belajar</h2></div>
     ${todo.length?`<div class="items">${todo.map(i=>itemCard(i,u.id)).join('')}</div>`:'<div class="empty">Tidak ada konten yang tertunda.</div>'}
-    <div class="pagehead" style="margin-top:26px"><h2>Lencana Anda</h2></div>${badgesHTML(u.id)}
     ${notes.length?`<div class="pagehead" style="margin-top:24px"><h2>Catatan dari mentor dan instruktur</h2></div><div class="grid">${notes.map(n=>`<div class="card"><p style="margin:0 0 6px;white-space:pre-line">${esc(n.text)}</p><span class="small muted">${esc(n.by)} &middot; ${fmt(n.t)}</span></div>`).join('')}</div>`:''}`;
   }else if(r==='it'){
     b=statCards([[db.users.length,'Akun terdaftar'],[db.users.filter(x=>x.active).length,'Akun aktif'],[db.items.length,'Konten'],[Object.keys(db.progress).length,'Catatan progres']])+`<div class="card"><h2>Aktivitas terbaru</h2>${logList(8)}</div>`;
@@ -429,7 +425,7 @@ function itemPage(id){
     const sv=$('#myscore'),sc=sv&&sv.value!==''?Math.max(0,Math.min(100,Number(sv.value))):undefined;
     d.disabled=true;
     const ok=await run(async()=>{await writeProgress(u.id,it.id,{status:'selesai',score:sc!==undefined?sc:(p&&p.score)});log('Menyelesaikan: '+it.title);},'Status tersimpan.');
-    if(ok){itemPage(id);if(!(p&&p.status==='selesai'))afterDone(it);}else d.disabled=false;
+    if(ok)itemPage(id);else d.disabled=false;
   };
   const qf=$('#qf');
   if(qf)qf.onsubmit=async e=>{e.preventDefault();
@@ -437,17 +433,16 @@ function itemPage(id){
     it.questions.forEach((q,i)=>{const c=qf.querySelector(`input[name=q${i}]:checked`);ans.push(c?Number(c.value):-1);if(ans[i]===q.a)ok++;});
     if(ans.includes(-1)&&!confirm('Masih ada pertanyaan yang belum dijawab. Kirim sekarang?'))return;
     const score=Math.round(ok/it.questions.length*100),pass=it.passScore||70;
-    let won=false;
     if(isP){const old=prog(u.id,it.id)||{};
       const saved=await run(async()=>{await writeProgress(u.id,it.id,{status:score>=pass?'selesai':'proses',score:Math.max(score,typeof old.score==='number'?old.score:0),attempts:(old.attempts||0)+1});log(`Mengerjakan ${it.title} (nilai ${score})`);});
-      if(!saved)return;won=score>=pass&&old.status!=='selesai';}
+      if(!saved)return;}
     it.questions.forEach((q,i)=>{$$(`input[name=q${i}]`,qf).forEach(r=>{const l=r.closest('label'),v=Number(r.value);r.disabled=true;
       if(v===q.a)l.classList.add('right');else if(v===ans[i])l.classList.add('wrong');});});
     const res=$('#qres');res.classList.remove('hidden');
     res.innerHTML=`<div class="score">${score}</div><p style="margin:0 0 10px"><span class="badge ${score>=pass?'ok':'warn'}">${score>=pass?'Lulus':'Belum lulus'}</span> Benar ${ok} dari ${it.questions.length}. Nilai minimal ${pass}.${isP?'':' <span class="muted">(Pratinjau, nilai tidak disimpan.)</span>'}</p>
       <button type="button" class="btn ghost" id="retry">Ulangi kuis</button>`;
     $('#retry').onclick=()=>itemPage(id);
-    $('#qsubmit').classList.add('hidden');res.scrollIntoView({behavior:'smooth'});if(won)afterDone(it);
+    $('#qsubmit').classList.add('hidden');res.scrollIntoView({behavior:'smooth'});
   };
 }
 function nilai(){
@@ -569,7 +564,7 @@ function pesertaPage(id){
   if(!x)return shell('Peserta','<div class="empty">Peserta tidak ditemukan. <a href="#/peserta">Kembali</a></div>','peserta');
   const s=stats(x.id),items=db.items.filter(i=>i.published),notes=db.notes.filter(n=>n.participantId===x.id);
   shell('Detail peserta',`<a href="#/peserta" class="small">&larr; Semua peserta</a>
-  <div class="welcome" style="margin-top:12px"><div><h2>${esc(x.name)}</h2><p>Progres ${s.pct}% &middot; ${s.done}/${s.total} selesai &middot; rata-rata nilai ${s.avg===null?'-':s.avg}</p></div>${s.total>0&&s.pct===100?`<a class="btn orange" href="#/sertifikat/${x.id}">Lihat sertifikat</a>`:''}</div>
+  <div class="welcome" style="margin-top:12px"><div><h2>${esc(x.name)}</h2><p>Progres ${s.pct}% &middot; ${s.done}/${s.total} selesai &middot; rata-rata nilai ${s.avg===null?'-':s.avg}</p></div></div>
   <div class="pagehead"><h2>Penilaian per konten</h2></div><div class="tablewrap"><table><thead><tr><th>Konten</th><th>Status</th><th style="width:110px">Nilai</th><th>Umpan balik</th><th></th></tr></thead><tbody>
   ${items.map(i=>{const p=prog(x.id,i.id)||{};return `<tr><td>${esc(i.title)}<div class="small muted">${TYPES[i.type]}</div></td><td>${p.status==='selesai'?'<span class="badge ok">Selesai</span>':p.status?'<span class="badge warn">Berjalan</span>':'<span class="badge">Belum</span>'}</td>
     <td><input type="number" min="0" max="100" data-sc="${i.id}" value="${typeof p.score==='number'?p.score:''}" aria-label="Nilai ${esc(i.title)}"></td>
@@ -643,15 +638,11 @@ function infoTab(){
     <div class="row"><div class="field"><label for="s-rt">Judul pendaftaran</label><input type="text" id="s-rt" value="${esc(s.registrationTitle||'')}"></div><div class="field"><label for="s-rb">Teks tombol pendaftaran</label><input type="text" id="s-rb" value="${esc(s.registrationBtnLabel||'')}"></div></div>
     <div class="field"><label for="s-ru">Tautan Google Form pendaftaran</label><input type="url" id="s-ru" value="${esc(s.registrationUrl||'')}" placeholder="https://docs.google.com/forms/..."></div>
     <div class="field"><label for="s-rd">Deskripsi pendaftaran</label><textarea id="s-rd">${esc(s.registrationDesc||'')}</textarea></div></div>
-  <div class="card" style="grid-column:1/-1"><h2>Sertifikat peserta</h2><p class="muted small" style="margin-top:0">Peserta yang menyelesaikan semua konten otomatis mendapat sertifikat yang bisa dicetak atau disimpan sebagai PDF.</p>
-    <div class="field"><label for="s-ct">Nama program di sertifikat</label><input type="text" id="s-ct" value="${esc(s.certTitle||'')}"></div>
-    <div class="row"><div class="field"><label for="s-cs">Nama penandatangan</label><input type="text" id="s-cs" value="${esc(s.certSignatory||'')}" placeholder="Contoh: Budi Santoso"></div><div class="field"><label for="s-cr">Jabatan penandatangan</label><input type="text" id="s-cr" value="${esc(s.certRole||'')}"></div></div>
-    <a class="btn ghost sm" href="#/sertifikat/contoh">Lihat contoh sertifikat</a></div>
   <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit" id="ssave">Simpan pengaturan</button><a class="btn ghost" href="#/" target="_blank">Lihat beranda</a></div></form>`,'pengaturan');
   $('#sf').onsubmit=async e=>{e.preventDefault();
     const name=$('#s-name').value.trim();if(!name)return toast('Nama website wajib diisi.','err');
     const c={siteName:name,tagline:$('#s-tag').value.trim(),email:$('#s-mail').value.trim(),phone:$('#s-tel').value.trim(),whatsapp:$('#s-wa').value.trim(),address:$('#s-addr').value.trim(),profile:$('#s-prof').value.trim(),
-      heroDesc:$('#s-hero').value.trim(),registrationTitle:$('#s-rt').value.trim(),registrationBtnLabel:$('#s-rb').value.trim(),registrationUrl:$('#s-ru').value.trim(),registrationDesc:$('#s-rd').value.trim(),certTitle:$('#s-ct').value.trim(),certSignatory:$('#s-cs').value.trim(),certRole:$('#s-cr').value.trim()};
+      heroDesc:$('#s-hero').value.trim(),registrationTitle:$('#s-rt').value.trim(),registrationBtnLabel:$('#s-rb').value.trim(),registrationUrl:$('#s-ru').value.trim(),registrationDesc:$('#s-rd').value.trim()};
     const b=$('#ssave');b.disabled=true;
     if(await run(async()=>{await saveContent(c);log('Memperbarui informasi website');},'Pengaturan tersimpan dan tersinkron ke semua pengunjung.'))infoTab();else b.disabled=false;};
 }
@@ -677,7 +668,6 @@ function tampilanTab(initial){
     <div class="field"><label>Gaya header / navbar</label>${radioG('nav',[['light','Terang'],['dark','Gelap'],['primary','Warna primary']],d.nav)}</div>
     <div class="field"><label><input type="checkbox" id="t-sticky" ${d.navSticky?'checked':''}> Navbar tetap di atas saat halaman digulir</label></div>
     <div class="field"><label><input type="checkbox" id="t-anim" ${d.animations!==false?'checked':''}> Aktifkan animasi dan transisi antar halaman</label></div>
-    <div class="field"><label><input type="checkbox" id="t-fab" ${d.fabWa!==false?'checked':''}> Tampilkan tombol WhatsApp melayang di halaman publik</label></div>
     <div class="field" style="margin-bottom:0"><label>Section yang tampil di beranda</label><div class="checks">${SECS.map(s=>`<label><input type="checkbox" data-sec="${s[0]}" ${d.sections[s[0]]?'checked':''}> ${s[1]}</label>`).join('')}</div></div></div>
   <div class="card"><h2>Branding</h2>
     <div class="field"><label for="b-title">Judul website (tab browser)</label><input type="text" id="b-title" value="${esc(d.branding.siteTitle)}" placeholder="${esc(db.settings.siteName)}"><div class="hint">Kosongkan untuk memakai nama website.</div></div>
@@ -705,7 +695,6 @@ function tampilanTab(initial){
   $$('input[name=nav]').forEach(r=>r.onchange=()=>{d.nav=r.value;prev();});
   $('#t-sticky').onchange=e=>{d.navSticky=e.target.checked;prev();};
   $('#t-anim').onchange=e=>{d.animations=e.target.checked;prev();};
-  $('#t-fab').onchange=e=>{d.fabWa=e.target.checked;};
   $$('[data-sec]').forEach(c=>c.onchange=()=>{d.sections[c.dataset.sec]=c.checked;});
   $('#b-title').oninput=e=>{d.branding.siteTitle=e.target.value.trim();};
   const pickImg=(inp,key,max,img)=>{inp.onchange=async()=>{const f=inp.files[0];if(!f)return;
@@ -762,80 +751,6 @@ function profil(){
     if(await run(async()=>{await must(sb.from('profiles').update({full_name:n}).eq('id',u.id));if(pw){const r=await sb.auth.updateUser({password:pw});if(r.error)throw r.error;}
       u.name=n;const x=db.users.find(z=>z.id===u.id);if(x)x.name=n;log('Memperbarui profil');},'Profil tersimpan.'))profil();};
 }
-
-/* ===================== FITUR: KONFETI, LENCANA, SERTIFIKAT ===================== */
-function confetti(){
-  if(db.theme.animations===false||REDUCED()||SILENT)return;
-  const cv=document.createElement('canvas');cv.className='confetti';document.body.appendChild(cv);
-  const ctx=cv.getContext('2d'),W=cv.width=window.innerWidth,H=cv.height=window.innerHeight,cs=getComputedStyle(document.documentElement);
-  const cols=['--primary','--secondary','--accent'].map(k=>cs.getPropertyValue(k).trim()||'#F5A01C').concat(['#FFD166']);
-  const ps=Array.from({length:150},()=>({x:W/2+(Math.random()-.5)*180,y:H*.32,vx:(Math.random()-.5)*15,vy:-Math.random()*16-4,g:.3+Math.random()*.2,s:6+Math.random()*7,r:Math.random()*6.28,vr:(Math.random()-.5)*.35,c:cols[Math.floor(Math.random()*cols.length)]}));
-  let f=0;
-  (function tick(){f++;ctx.clearRect(0,0,W,H);
-    ps.forEach(p=>{p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.globalAlpha=Math.max(0,1-f/210);ctx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);ctx.restore();});
-    if(f<210)requestAnimationFrame(tick);else cv.remove();})();
-}
-function celebrate(title,sub,big){
-  $$('.cele,.confetti').forEach(e=>e.remove());
-  confetti();
-  const d=document.createElement('div');d.className='cele'+(big?' big':'');d.setAttribute('role','status');
-  d.innerHTML=`<div class="cele-ico">${ic('award')}</div><div><b>${esc(title)}</b><span>${esc(sub)}</span></div>`;
-  document.body.appendChild(d);
-  setTimeout(()=>d.classList.add('out'),big?5200:3200);setTimeout(()=>d.remove(),big?5800:3800);
-}
-function afterDone(it){
-  const s=stats(me().id);
-  if(s.total>0&&s.pct===100)celebrate('Semua konten selesai!','Sertifikat Anda sudah bisa dilihat di menu Sertifikat.',true);
-  else celebrate('Kerja bagus!',it.title+' selesai.');
-}
-function badgesFor(userId){
-  const s=stats(userId),items=db.items.filter(i=>i.published),ps=items.map(i=>prog(userId,i.id)).filter(Boolean);
-  const anyKuis=items.some(i=>i.type!=='materi'&&(prog(userId,i.id)||{}).status==='selesai');
-  return [
-    {t:'Langkah Pertama',d:'Selesaikan 1 konten',ok:s.done>=1},
-    {t:'Setengah Jalan',d:'Capai 50% progres',ok:s.pct>=50},
-    {t:'Penakluk Kuis',d:'Selesaikan 1 kuis atau assessment',ok:anyKuis},
-    {t:'Nilai Sempurna',d:'Raih nilai 100',ok:ps.some(p=>p.score===100)},
-    {t:'Tuntas',d:'Selesaikan semua konten',ok:s.total>0&&s.pct===100}];
-}
-function badgesHTML(userId){
-  const list=badgesFor(userId),n=list.filter(b=>b.ok).length;
-  return `<p class="muted small" style="margin:-6px 0 12px">${n} dari ${list.length} lencana terbuka</p><div class="badges">${list.map((b,i)=>`<div class="bdg ${b.ok?'on':''}" style="--d:${i*90}ms"><div class="bdg-ico">${ic('award')}</div><b>${esc(b.t)}</b><span>${esc(b.d)}</span></div>`).join('')}</div>`;
-}
-function certBanner(s){
-  const ready=s.total>0&&s.pct===100;
-  return ready
-    ?`<div class="certbar ready"><div><h3>Selamat, semua konten selesai!</h3><p>Sertifikat penyelesaian Anda sudah siap.</p></div><a class="btn orange" href="#/sertifikat">Lihat sertifikat</a></div>`
-    :`<div class="certbar"><div><h3>Sertifikat penyelesaian</h3><p>Selesaikan semua konten untuk membukanya (${s.done} dari ${s.total} selesai).</p></div><span class="badge">Terkunci</span></div>`;
-}
-function sertifikat(arg){
-  const u=me(),staff=isRole('admin','instruktur','mentor'),sample=arg==='contoh'&&staff;
-  const tid=(staff&&arg&&arg!=='contoh')?arg:u.id;
-  const t=sample?{id:'contoh',name:'Nama Peserta',role:'peserta'}:db.users.find(x=>x.id===tid);
-  if(!t||t.role!=='peserta')return shell('Sertifikat','<div class="empty"><h3>Sertifikat tidak tersedia</h3><p>Sertifikat hanya untuk akun peserta.</p><a class="btn" href="#/dashboard">Kembali</a></div>','sertifikat');
-  const st=sample?{total:5,done:5,pct:100,avg:92}:stats(t.id);
-  if(!(st.total>0&&st.pct===100))return shell('Sertifikat',`<div class="empty"><h3>Sertifikat belum terbuka</h3><p>${st.done} dari ${st.total} konten selesai. Selesaikan semua konten untuk mendapat sertifikat.</p><a class="btn" href="#/dashboard">Kembali ke dashboard</a></div>`,'sertifikat');
-  const s=db.settings,pub=db.items.filter(i=>i.published);
-  const last=sample?Date.now():Math.max(0,...pub.map(i=>(prog(t.id,i.id)||{}).date||0))||Date.now();
-  const tgl=new Date(last).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
-  const no='IKB/'+new Date(last).getFullYear()+'/'+(sample?'CONTOH':String(t.id).replace(/[^a-z0-9]/gi,'').slice(-6).toUpperCase());
-  const cats=[...new Set(pub.filter(i=>i.type==='materi').map(i=>i.category).filter(Boolean))];
-  shell('Sertifikat',`<div class="noprint pagehead"><div><h2>Sertifikat penyelesaian</h2><p class="muted small" style="margin:0">${sample?'Contoh tampilan sertifikat.':esc(t.name)}</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn orange" id="print">Cetak / simpan PDF</button><a class="btn ghost" href="#/${staff?'peserta':'dashboard'}">Kembali</a></div></div>
-  <div class="cert-wrap"><div class="cert" id="cert"><div class="cert-frame"><div class="cert-in">
-    <img class="cert-logo" src="${esc(logoSrc())}" onerror="this.onerror=null;this.src='assets/logo.png'" alt="">
-    <p class="cert-kicker">SERTIFIKAT PENYELESAIAN</p>
-    <p class="cert-sub">Diberikan kepada</p>
-    <h2 class="cert-name">${esc(t.name)}</h2>
-    <p class="cert-body">telah menyelesaikan seluruh materi, kuis, dan assessment pada <b>${esc(s.certTitle||s.siteName)}</b>${cats.length?' ('+esc(cats.join(', '))+')':''} yang diselenggarakan oleh <b>${esc(s.siteName)}</b>, dengan capaian ${st.done} dari ${st.total} konten${st.avg!==null?' dan nilai rata-rata '+st.avg:''}.</p>
-    <div class="cert-foot"><div><span>Tanggal</span><b>${esc(tgl)}</b></div>
-      <div class="cert-sign"><i></i><b>${esc(s.certSignatory||s.siteName)}</b><span>${esc(s.certRole||'')}</span></div>
-      <div><span>Nomor</span><b>${esc(no)}</b></div></div>
-  </div></div></div></div>
-  <p class="muted small noprint" style="max-width:700px">Di jendela cetak, pilih printer <b>Save as PDF</b> (Simpan sebagai PDF), orientasi <b>Landscape</b>, dan matikan <b>Headers and footers</b>.</p>`,'sertifikat');
-  $('#print').onclick=()=>{const old=document.title;document.title='Sertifikat '+t.name;window.print();document.title=old;};
-}
-window.addEventListener('scroll',()=>{const t=$('#toTop');if(t)t.classList.toggle('show',window.scrollY>420);},{passive:true});
 
 /* ===================== BOOT ===================== */
 function fatal(msg,raw){app.innerHTML=`<div class="setup"><div class="card"><h2 style="font-size:22px">Tidak dapat memuat data</h2><p>${esc(msg)}</p>

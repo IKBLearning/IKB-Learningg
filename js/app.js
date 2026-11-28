@@ -3,12 +3,13 @@
 (function(){
 'use strict';
 
-/* ===================== KONFIGURASI ===================== */
-const SUPABASE_URL='https://igorxndfjzxtuvjxeuod.supabase.co';   // Project Settings > API > Project URL
-const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlnb3J4bmRmanp4dHV2anhldW9kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NjQ1NjMsImV4cCI6MjExMTM0MDU2M30.CtKn3miJkN4Mnh6TVtCJBRvBT4_DPQyc1Ak9AiTlxTY';              // Project Settings > API > anon public key (aman dipublikasikan)
-const EMAIL_DOMAIN='ikblearning.id';  // login "admin" otomatis menjadi admin@ikblearning.id
+/* ===================== KONFIGURASI (dibaca dari js/config.js) ===================== */
+const CFG=window.IKB_CONFIG||{};
+const SUPABASE_URL=CFG.SUPABASE_URL||'https://igorxndfjzxtuvjxeuod.supabase.co';
+const SUPABASE_ANON_KEY=CFG.SUPABASE_ANON_KEY||'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlnb3J4bmRmanp4dHV2anhldW9kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NjQ1NjMsImV4cCI6MjExMTM0MDU2M30.CtKn3miJkN4Mnh6TVtCJBRvBT4_DPQyc1Ak9AiTlxTY';
+const EMAIL_DOMAIN=CFG.EMAIL_DOMAIN||'ikblearning.id';
 const BUCKET='assets';
-const CONFIGURED=!/YOUR-/.test(SUPABASE_URL+SUPABASE_ANON_KEY);
+const CONFIGURED=!!SUPABASE_URL&&!!SUPABASE_ANON_KEY&&!/YOUR-/.test(SUPABASE_URL+SUPABASE_ANON_KEY);
 
 /* ===================== UTIL ===================== */
 const $=(s,r=document)=>r.querySelector(s);
@@ -31,7 +32,7 @@ const DEFAULT_CONTENT={siteName:'ikb learning',tagline:'Pusat Pembelajaran Optim
   profile:'ikb learning adalah pusat pembelajaran praktis yang berfokus pada Optimalisasi Pemasaran untuk membantu pelaku usaha dan profesional membangun kehadiran digital yang kuat.',
   email:'akademik@ikblearning.id',phone:'+62 812-8899-2026',whatsapp:'6281288992026',address:'Menara Cakrawala Lt. 12, Jl. M.H. Thamrin No. 9, Jakarta Pusat'};
 const DEFAULT_THEME={primary:'#0F4C97',secondary:'#12A5A8',accent:'#F5A01C',dark:'#0B2E66',bg:'#F2F7FA',surface:'#FFFFFF',text:'#102A43',
-  font:'Plus Jakarta Sans',headingFont:'',fontScale:1,radius:'medium',nav:'light',navSticky:true,
+  font:'Plus Jakarta Sans',headingFont:'',fontScale:1,radius:'medium',nav:'light',navSticky:true,animations:true,
   sections:{hero:true,pendaftaran:true,materi:true,kuis:true,profil:true},
   branding:{siteTitle:'',logoUrl:'',logoPath:'',faviconUrl:'',faviconPath:''}};
 const PRESETS={
@@ -44,7 +45,7 @@ const RADII={sharp:{card:0,ctl:0,btn:0,lg:0},medium:{card:10,ctl:8,btn:8,lg:16},
 const mergeTheme=t=>{t=t||{};return {...DEFAULT_THEME,...t,sections:{...DEFAULT_THEME.sections,...(t.sections||{})},branding:{...DEFAULT_THEME.branding,...(t.branding||{})}};};
 
 /* ===================== STATE ===================== */
-let sb=null,profile=null;
+let sb=null,profile=null,SILENT=false;
 const db={settings:{...DEFAULT_CONTENT},theme:mergeTheme(),items:[],users:[],progress:{},notes:[],logs:[]};
 const me=()=>profile;
 const isRole=(...r)=>!!profile&&r.includes(profile.role);
@@ -74,7 +75,7 @@ function applyTheme(t,cache=true){
   const rd=RADII[t.radius]||RADII.medium;set('--r-card',rd.card+'px');set('--r-ctl',rd.ctl+'px');set('--r-btn',rd.btn+'px');set('--r-lg',rd.lg+'px');
   set('--font',fontStack(t.font));set('--font-head',t.headingFont?fontStack(t.headingFont):'var(--font)');
   loadFont(t.font);loadFont(t.headingFont);
-  r.dataset.nav=t.nav;r.dataset.sticky=t.navSticky?'1':'0';
+  r.dataset.nav=t.nav;r.dataset.sticky=t.navSticky?'1':'0';r.dataset.anim=t.animations===false?'0':'1';
   if(cache){try{localStorage.setItem('ikb_theme_cache',JSON.stringify(t));}catch(e){}}
 }
 function applyBrand(){
@@ -218,12 +219,13 @@ function shell(title,body,active){
 }
 let routeToken=0;
 async function route(silent){
-  const tok=++routeToken;
+  const tok=++routeToken;SILENT=!!silent;
+  if(silent)app.dataset.silent='1';else delete app.dataset.silent;
   applyTheme(db.theme);applyBrand();
   if(!CONFIGURED)return setupScreen();
   const [name='',arg]=location.hash.replace(/^#\/?/,'').split('/');
   const u=me();closeModal();
-  if(name==='')return landing();
+  if(PUBLIC_ROUTES[name]!==undefined)return publicRoute(PUBLIC_ROUTES[name],silent);
   if(name==='login'){if(u){location.hash='#/dashboard';return;}return loginPage();}
   if(!u){location.hash='#/login';return;}
   if(!ACCESS[name]||!ACCESS[name].includes(u.role)){
@@ -233,53 +235,93 @@ async function route(silent){
   try{await P[name]();}catch(e){console.error(e);if(tok===routeToken)toast(errMsg(e),'err');}
 }
 window.addEventListener('hashchange',()=>route());
-document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();
-  const el=document.getElementById('sec-'+a.dataset.go);if(el)el.scrollIntoView({behavior:'smooth'});});
 
 function setupScreen(){
   app.innerHTML=`<div class="setup"><div class="card"><h2 style="font-size:24px">Website belum terhubung ke database</h2>
-  <p class="muted">Isi dua nilai konfigurasi di bagian atas <code>js/app.js</code>, lalu muat ulang halaman ini.</p>
+  <p class="muted">Isi dua nilai konfigurasi di file <code>js/config.js</code>, lalu muat ulang halaman ini.</p>
   <ol><li>Buat proyek di <b>supabase.com</b> (gratis).</li><li>Buka <b>SQL Editor</b>, tempel isi <code>supabase/setup.sql</code>, lalu klik <b>Run</b>.</li>
-  <li>Salin <b>Project URL</b> dan <b>anon public key</b> dari <b>Project Settings &gt; API</b> ke <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code>.</li>
+  <li>Salin <b>Project URL</b> dan <b>anon public key</b> dari <b>Project Settings &gt; API</b> ke <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> di <code>js/config.js</code>.</li>
   <li>Buat akun admin di <b>Authentication &gt; Users</b>. Panduan lengkap ada di <code>SETUP.md</code>.</li></ol></div></div>`;
 }
 
-/* ===================== BERANDA PUBLIK ===================== */
-const PUBNAV=[['beranda','Beranda','hero'],['pendaftaran','Pendaftaran','pendaftaran'],['materi','Modul Pemasaran','materi'],['kuis','Kuis & Assessment','kuis'],['profil','Profil & Kontak','profil']];
-function landing(){
+/* ===================== HALAMAN PUBLIK (pindah halaman + animasi) ===================== */
+const PUBLIC_ROUTES={'':'beranda',daftar:'daftar',modul:'modul',evaluasi:'evaluasi',tentang:'tentang'};
+const PUBNAV=[['beranda','Beranda',null],['daftar','Pendaftaran','pendaftaran'],['modul','Modul Pemasaran','materi'],['evaluasi','Kuis & Assessment','kuis'],['tentang','Profil & Kontak','profil']];
+const hashOf=k=>k==='beranda'?'#/':'#/'+k;
+const REDUCED=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastPublic=null;
+function publicRoute(page,silent){
+  const sec=db.theme.sections,need={daftar:'pendaftaran',modul:'materi',evaluasi:'kuis',tentang:'profil'}[page];
+  if(need&&!sec[need]){location.hash='#/';return;}
+  const render=()=>{landing(page);if(!silent)window.scrollTo(0,0);initReveal(silent);};
+  const animate=!silent&&lastPublic&&lastPublic!==page&&document.startViewTransition&&db.theme.animations!==false&&!REDUCED();
+  lastPublic=page;
+  if(animate)document.startViewTransition(render);else render();
+}
+function initReveal(silent){
+  const els=$$('.reveal');
+  if(silent||!('IntersectionObserver' in window)||db.theme.animations===false||REDUCED())els.forEach(e=>e.classList.add('in'));
+  else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});els.forEach(e=>io.observe(e));}
+  $$('[data-count]').forEach(countUp);
+}
+function countUp(el){
+  const to=Number(el.dataset.count)||0;
+  if(SILENT||db.theme.animations===false||REDUCED()){el.textContent=to;return;}
+  let t0=null;el.textContent='0';
+  const step=ts=>{if(!t0)t0=ts;const p=Math.min(1,(ts-t0)/900);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step);};
+  requestAnimationFrame(step);
+}
+function landing(page){
   const s=db.settings,u=me(),sec=db.theme.sections,pub=db.items.filter(i=>i.published);
   const mats=pub.filter(i=>i.type==='materi'),qz=pub.filter(i=>i.type!=='materi');
   const cats=[...new Set(mats.map(i=>i.category).filter(Boolean))];
   const wa=String(s.whatsapp||'').replace(/\D/g,''),go=u?'#/dashboard':'#/login';
-  const matCard=i=>`<article class="pcard" data-cat="${esc(i.category||'')}"><span class="badge teal">${esc(i.category||'Materi')}</span><h3>${esc(i.title)}</h3><p>${esc(i.description)}</p>
+  const dl=k=>`style="--d:${k*90}ms"`;
+  const matCard=(i,k)=>`<article class="pcard reveal" ${dl(k)} data-cat="${esc(i.category||'')}"><span class="badge teal">${esc(i.category||'Materi')}</span><h3>${esc(i.title)}</h3><p>${esc(i.description)}</p>
     ${(i.checklist||[]).length?`<ul class="check">${i.checklist.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
     <button class="btn teal sm" data-open="${i.id}">${i.source==='pdf'?'Buka dokumen PDF':'Buka materi'}</button></article>`;
-  const quizCard=i=>`<article class="pcard q-${i.type}"><div class="meta"><span class="badge ${i.type==='kuis'?'warn':''}">${esc(i.category||TYPES[i.type])}</span>${i.duration?`<span class="badge">${esc(i.duration)}</span>`:''}</div><h3>${esc(i.title)}</h3><p>${esc(i.description)}</p>
+  const quizCard=(i,k)=>`<article class="pcard reveal q-${i.type}" ${dl(k)}><div class="meta"><span class="badge ${i.type==='kuis'?'warn':''}">${esc(i.category||TYPES[i.type])}</span>${i.duration?`<span class="badge">${esc(i.duration)}</span>`:''}</div><h3>${esc(i.title)}</h3><p>${esc(i.description)}</p>
     <button class="btn sm" data-open="${i.id}">${i.source==='builtin'?'Kerjakan sekarang':'Mulai kerjakan'}</button></article>`;
-  let h=`<header class="pub-nav"><a href="#/" data-go="${sec.hero?'beranda':'pendaftaran'}" aria-label="${esc(s.siteName)}"><img src="${esc(logoSrc())}" onerror="this.onerror=null;this.src='assets/logo.png'" alt="${esc(s.siteName)}"></a>
-    <nav class="pub-links" aria-label="Navigasi utama">${PUBNAV.filter(n=>sec[n[2]]).map(n=>`<a href="#/" data-go="${n[0]}">${n[1]}</a>`).join('')}</nav>
-    <a class="btn" href="${go}">${u?'Dashboard':'Masuk'}</a></header>`;
-  if(sec.hero)h+=`<section class="hero" id="sec-beranda"><div class="hero-main"><span class="pill">Program unggulan: Optimalisasi Pemasaran</span>
-    <h1>Kuasai Optimalisasi Pemasaran bersama ${esc(s.siteName)}</h1><p>${esc(s.heroDesc)}</p>
-    <div class="acts"><a class="btn orange" href="${esc(s.registrationUrl)}" target="_blank" rel="noopener">Daftar Kelas Sekarang</a>
-    ${sec.materi?`<a class="btn ghost light" href="#/" data-go="materi">Jelajahi ${mats.length} Modul</a>`:''}</div></div>
-    <div class="hero-card"><div class="hc-head"><div><small>Fokus kurikulum utama</small><h3>Optimalisasi Pemasaran</h3></div><img src="${esc(logoSrc())}" onerror="this.onerror=null;this.src='assets/logo.png'" alt=""></div>
-      <div class="hc-stats"><div><b>${mats.length}</b><span>Modul Pemasaran</span></div><div><b>${qz.length}</b><span>Kuis & Assessment</span></div></div>
-      <div class="hc-list"><b>${cats.length} pilar modul pelatihan</b>${cats.map((c,k)=>`<div>${k+1}. ${esc(c)}</div>`).join('')||'<div>Belum ada modul terbit.</div>'}</div></div></section>`;
-  if(sec.pendaftaran)h+=`<section class="sect" id="sec-pendaftaran"><div class="regcard"><div><span class="badge warn">Pendaftaran peserta pelatihan</span>
+  const banner=(t,sub)=>`<section class="pagehero"><div class="pagehero-in"><nav class="crumb" aria-label="Breadcrumb"><a href="#/">Beranda</a><span>/</span><b>${esc(t)}</b></nav><h1>${esc(t)}</h1><p>${esc(sub)}</p></div></section>`;
+  const regcard=`<div class="regcard reveal"><div><span class="badge warn">Pendaftaran peserta pelatihan</span>
     <h2>${esc(s.registrationTitle)} <span class="blue">${esc(s.siteName)}</span></h2><p>${esc(s.registrationDesc)}</p></div>
-    <div class="regact"><a class="btn orange" href="${esc(s.registrationUrl)}" target="_blank" rel="noopener">${esc(s.registrationBtnLabel)}</a><span class="small muted">Formulir terbuka di tab baru (Google Form)</span></div></div></section>`;
-  if(sec.materi)h+=`<section class="sect" id="sec-materi"><div class="sechead"><div><h2>Modul Optimalisasi Pemasaran</h2><p class="muted">Pelajari langkah praktis ${cats.length?cats.map(c=>'<b>'+esc(c)+'</b>').join(', '):'pemasaran'} beserta checklist eksekusinya.</p></div>
+    <div class="regact"><a class="btn orange" href="${esc(s.registrationUrl)}" target="_blank" rel="noopener">${esc(s.registrationBtnLabel)}</a><span class="small muted">Formulir terbuka di tab baru (Google Form)</span></div></div>`;
+  let h=`<header class="pub-nav"><a href="#/" aria-label="${esc(s.siteName)}"><img src="${esc(logoSrc())}" onerror="this.onerror=null;this.src='assets/logo.png'" alt="${esc(s.siteName)}"></a>
+    <nav class="pub-links" aria-label="Navigasi utama">${PUBNAV.filter(n=>!n[2]||sec[n[2]]).map(n=>`<a href="${hashOf(n[0])}" class="${n[0]===page?'on':''}">${n[1]}</a>`).join('')}</nav>
+    <a class="btn" href="${go}">${u?'Dashboard':'Masuk'}</a></header><main class="page">`;
+  if(page==='beranda'){
+    if(sec.hero)h+=`<section class="hero"><div class="hero-main"><span class="pill">Program unggulan: Optimalisasi Pemasaran</span>
+      <h1>Kuasai Optimalisasi Pemasaran bersama ${esc(s.siteName)}</h1><p>${esc(s.heroDesc)}</p>
+      <div class="acts"><a class="btn orange" href="${esc(s.registrationUrl)}" target="_blank" rel="noopener">Daftar Kelas Sekarang</a>
+      ${sec.materi?`<a class="btn ghost light" href="#/modul">Jelajahi ${mats.length} Modul</a>`:''}</div></div>
+      <div class="hero-card"><div class="hc-head"><div><small>Fokus kurikulum utama</small><h3>Optimalisasi Pemasaran</h3></div><img src="${esc(logoSrc())}" onerror="this.onerror=null;this.src='assets/logo.png'" alt=""></div>
+        <div class="hc-stats"><div><b data-count="${mats.length}">${mats.length}</b><span>Modul Pemasaran</span></div><div><b data-count="${qz.length}">${qz.length}</b><span>Kuis & Assessment</span></div></div>
+        <div class="hc-list"><b>${cats.length} pilar modul pelatihan</b>${cats.map((c,k)=>`<div>${k+1}. ${esc(c)}</div>`).join('')||'<div>Belum ada modul terbit.</div>'}</div></div></section>`;
+    else h+=banner(s.siteName,s.tagline);
+    const steps=[];
+    if(sec.pendaftaran)steps.push(['daftar','Daftar Kelas','Isi formulir pendaftaran resmi untuk bergabung di kelas.']);
+    if(sec.materi)steps.push(['modul','Pelajari Modul',(cats.length||mats.length)+' pilar modul dengan checklist praktik yang langsung bisa diterapkan.']);
+    if(sec.kuis)steps.push(['evaluasi','Uji Kemampuan','Ukur pemahaman lewat Pre-Test dan assessment praktik.']);
+    if(steps.length)h+=`<section class="sect"><div class="sechead"><div><h2>Alur Belajar</h2><p class="muted">Langkah sederhana untuk memulai.</p></div></div>
+      <div class="steps">${steps.map((st,k)=>`<a class="step reveal" ${dl(k)} href="${hashOf(st[0])}"><b class="num">${k+1}</b><h3>${esc(st[1])}</h3><p>${esc(st[2])}</p><span class="more">Buka halaman &rarr;</span></a>`).join('')}</div></section>`;
+    if(sec.materi&&mats.length)h+=`<section class="band"><div class="sect"><div class="sechead"><div><h2>Modul Unggulan</h2><p class="muted">Tiga modul pertama dari kurikulum kami.</p></div><a class="btn ghost" href="#/modul">Lihat semua modul</a></div>
+      <div class="pgrid">${mats.slice(0,3).map(matCard).join('')}</div></div></section>`;
+    if(sec.pendaftaran)h+=`<section class="sect">${regcard}</section>`;
+  }
+  if(page==='daftar')h+=banner(s.registrationTitle,'Bergabung dengan kelas dan mulai belajar langkah demi langkah.')+`<section class="sect">${regcard}
+    <div class="sechead" style="margin-top:36px"><div><h2>Cara bergabung</h2></div></div>
+    <div class="steps">${[['Buka formulir','Klik tombol pendaftaran di atas untuk membuka formulir resmi.'],['Lengkapi data diri','Isi data dengan benar agar tim kami mudah menghubungi Anda.'],['Masuk ke platform','Setelah akun dibuat oleh admin, masuk lewat tombol Masuk untuk mengakses materi.']].map((st,k)=>`<div class="step reveal static" ${dl(k)}><b class="num">${k+1}</b><h3>${st[0]}</h3><p>${st[1]}</p></div>`).join('')}</div></section>`;
+  if(page==='modul')h+=banner('Modul Optimalisasi Pemasaran','Pelajari langkah praktis '+(cats.length?cats.join(', '):'pemasaran')+' beserta checklist eksekusinya.')+`<section class="sect">
+    <div class="sechead"><div class="tabs" id="pills" style="margin:0"><button class="on" data-pill="">Semua Modul</button>${cats.map(c=>`<button data-pill="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     <div class="field" style="margin:0;min-width:240px"><input type="text" id="pub-q" placeholder="Cari modul atau poin praktik" aria-label="Cari modul"></div></div>
-    <div class="tabs" id="pills"><button class="on" data-pill="">Semua Modul</button>${cats.map(c=>`<button data-pill="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     ${mats.length?`<div class="pgrid" id="pub-mat">${mats.map(matCard).join('')}</div>`:'<div class="empty">Belum ada modul yang diterbitkan.</div>'}</section>`;
-  if(sec.kuis)h+=`<section class="band" id="sec-kuis"><div class="sect"><div class="sechead center"><div><h2>Kuis & Assessment</h2><p class="muted">Uji pemahaman Anda melalui evaluasi Pre-Test, Post-Test, maupun Studi Kasus yang telah disediakan.</p></div></div>
-    ${qz.length?`<div class="pgrid two">${qz.map(quizCard).join('')}</div>`:'<div class="empty">Belum ada kuis atau assessment.</div>'}</div></section>`;
-  if(sec.profil)h+=`<section class="sect" id="sec-profil"><div class="profcard"><div class="prof-l"><h2>Profil ${esc(s.siteName)}</h2><p style="white-space:pre-line">${esc(s.profile)}</p></div>
+  if(page==='evaluasi')h+=banner('Kuis & Assessment','Uji pemahaman Anda melalui Pre-Test, Post-Test, maupun Studi Kasus yang telah disediakan.')+`<section class="sect">
+    ${qz.length?`<div class="pgrid two">${qz.map(quizCard).join('')}</div>`:'<div class="empty">Belum ada kuis atau assessment.</div>'}</section>`;
+  if(page==='tentang')h+=banner('Profil '+s.siteName,s.tagline)+`<section class="sect"><div class="profcard reveal"><div class="prof-l"><h2>Tentang kami</h2><p style="white-space:pre-line">${esc(s.profile)}</p></div>
     <div class="prof-r"><h3>Hubungi Kami</h3><p>Butuh bantuan terkait pendaftaran peserta, materi pelatihan, atau jadwal assessment? Hubungi kami lewat kontak resmi berikut.</p>
       <dl><dt>Alamat</dt><dd>${esc(s.address)}</dd><dt>Telepon / WhatsApp</dt><dd>${esc(s.phone)}</dd><dt>Email resmi</dt><dd><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></dd></dl>
       ${wa?`<a class="btn orange" style="justify-content:center" href="https://wa.me/${wa}" target="_blank" rel="noopener">Chat via WhatsApp</a>`:''}</div></div></section>`;
-  h+=`<footer class="pfoot">&copy; ${new Date().getFullYear()} ${esc(s.siteName)}. ${esc(s.tagline)}</footer>`;
+  h+=`</main><footer class="pfoot">&copy; ${new Date().getFullYear()} ${esc(s.siteName)}. ${esc(s.tagline)}</footer>`;
   app.innerHTML=h;
   const filt=()=>{const q=$('#pub-q').value.toLowerCase(),on=$('#pills .on'),c=on?on.dataset.pill:'';
     $$('#pub-mat .pcard').forEach(a=>a.classList.toggle('hidden',(c&&a.dataset.cat!==c)||!a.textContent.toLowerCase().includes(q)));};
@@ -305,9 +347,7 @@ function loginPage(){
     <form id="lf"><div class="field"><label for="un">Nama pengguna atau email</label><input type="text" id="un" autocomplete="username" required autofocus></div>
     <div class="field"><label for="pw">Kata sandi</label><input type="password" id="pw" autocomplete="current-password" required></div>
     <button class="btn" id="lbtn" style="width:100%;justify-content:center" type="submit">Masuk</button></form>
-    <div class="demo"><b>Akun demo (buat dulu di Supabase, lihat SETUP.md). Klik untuk mengisi otomatis</b><div class="chips">
-      ${[['Peserta','peserta','peserta123'],['Instruktur','Itr','Itr 123'],['Admin','admin','admin123'],['Mentor','Mentor','Mentor123'],['Tim IT','IT','IT12345']].map(a=>`<button type="button" class="chip" data-u="${a[1]}" data-p="${a[2]}">${a[0]}</button>`).join('')}</div></div></div></div></div>`;
-  $$('.chip').forEach(c=>c.onclick=()=>{$('#un').value=c.dataset.u;$('#pw').value=c.dataset.p;});
+    </div></div></div>`;
   $('#lf').onsubmit=async e=>{e.preventDefault();
     const er=$('#lerr'),btn=$('#lbtn');er.classList.add('hidden');btn.disabled=true;btn.textContent='Memproses…';
     try{await login($('#un').value,$('#pw').value);location.hash='#/dashboard';route();}
@@ -627,6 +667,7 @@ function tampilanTab(initial){
     <div class="field"><label>Bentuk sudut komponen</label>${radioG('radius',[['sharp','Kotak'],['medium','Melengkung sedang'],['round','Bulat']],d.radius)}</div>
     <div class="field"><label>Gaya header / navbar</label>${radioG('nav',[['light','Terang'],['dark','Gelap'],['primary','Warna primary']],d.nav)}</div>
     <div class="field"><label><input type="checkbox" id="t-sticky" ${d.navSticky?'checked':''}> Navbar tetap di atas saat halaman digulir</label></div>
+    <div class="field"><label><input type="checkbox" id="t-anim" ${d.animations!==false?'checked':''}> Aktifkan animasi dan transisi antar halaman</label></div>
     <div class="field" style="margin-bottom:0"><label>Section yang tampil di beranda</label><div class="checks">${SECS.map(s=>`<label><input type="checkbox" data-sec="${s[0]}" ${d.sections[s[0]]?'checked':''}> ${s[1]}</label>`).join('')}</div></div></div>
   <div class="card"><h2>Branding</h2>
     <div class="field"><label for="b-title">Judul website (tab browser)</label><input type="text" id="b-title" value="${esc(d.branding.siteTitle)}" placeholder="${esc(db.settings.siteName)}"><div class="hint">Kosongkan untuk memakai nama website.</div></div>
@@ -653,6 +694,7 @@ function tampilanTab(initial){
   $$('input[name=radius]').forEach(r=>r.onchange=()=>{d.radius=r.value;prev();});
   $$('input[name=nav]').forEach(r=>r.onchange=()=>{d.nav=r.value;prev();});
   $('#t-sticky').onchange=e=>{d.navSticky=e.target.checked;prev();};
+  $('#t-anim').onchange=e=>{d.animations=e.target.checked;prev();};
   $$('[data-sec]').forEach(c=>c.onchange=()=>{d.sections[c.dataset.sec]=c.checked;});
   $('#b-title').oninput=e=>{d.branding.siteTitle=e.target.value.trim();};
   const pickImg=(inp,key,max,img)=>{inp.onchange=async()=>{const f=inp.files[0];if(!f)return;
@@ -711,8 +753,8 @@ function profil(){
 }
 
 /* ===================== BOOT ===================== */
-function fatal(msg){app.innerHTML=`<div class="setup"><div class="card"><h2 style="font-size:22px">Tidak dapat memuat data</h2><p>${esc(msg)}</p>
-  <p class="muted small">Periksa <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code>, pastikan <code>supabase/setup.sql</code> sudah dijalankan, lalu muat ulang.</p><button class="btn" onclick="location.reload()">Muat ulang</button></div></div>`;}
+function fatal(msg,raw){app.innerHTML=`<div class="setup"><div class="card"><h2 style="font-size:22px">Tidak dapat memuat data</h2><p>${esc(msg)}</p>
+  <p class="muted small">Periksa isi <code>js/config.js</code>, pastikan <code>supabase/setup.sql</code> sudah dijalankan, lalu muat ulang.</p>${raw?`<p class="muted small">Detail teknis: <code>${esc((raw.code?raw.code+' – ':'')+(raw.message||raw))}</code></p>`:''}<button class="btn" onclick="location.reload()">Muat ulang</button></div></div>`;}
 async function boot(){
   try{const c=localStorage.getItem('ikb_theme_cache');if(c)applyTheme(JSON.parse(c),false);}catch(e){}
   if(!CONFIGURED)return setupScreen();
@@ -723,7 +765,7 @@ async function boot(){
     await loadPublic();
     const s=await sb.auth.getSession();
     if(s.data&&s.data.session){const p=await readProfile(s.data.session.user.id);if(p&&p.active){profile=p;await loadPrivate();}else await sb.auth.signOut();}
-  }catch(e){console.error(e);return fatal(errMsg(e));}
+  }catch(e){console.error(e);return fatal(errMsg(e),e);}
   sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&profile){clearPrivate();route();}});
   subscribeLive();route();
 }

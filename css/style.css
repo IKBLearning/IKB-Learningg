@@ -402,3 +402,75 @@ a.step:hover .more{transform:translateX(8px)}
 @keyframes vtOutSide{to{opacity:0;transform:translateX(-70px)}}
 ::view-transition-old(root){animation:vtOutSide .25s ease both}
 ::view-transition-new(root){animation:vtInSide .45s cubic-bezier(.2,.7,.2,1) both}
+/* =====================================================================
+   ANIMASI LANJUTAN + LATAR BARU IKB LEARNING  (Paket 8 sampai 13)
+   Cara pakai: tempel di baris paling bawah css/style.css.
+   (Jika Anda memakai style.css lengkap dari paket zip terbaru, ini SUDAH ada, tidak perlu ditempel.)
+   Hapus blok "PAKET" tertentu untuk membuang efeknya.
+   Warna mengikuti tema yang diatur admin, dan semua animasi otomatis
+   mati bila admin mematikan animasi atau pengunjung memilih "kurangi gerakan".
+   ===================================================================== */
+
+/* ---------- PAKET 8: Latar hero berupa gradasi mesh bergerak + titik-titik ---------- */
+@keyframes meshMove{
+  0%{background-position:0 0,0% 0%,100% 100%,50% 50%,0 0}
+  100%{background-position:56px 56px,100% 40%,0% 60%,20% 90%,0 0}
+}
+.hero,.pagehero{
+  background:
+    radial-gradient(rgba(255,255,255,.16) 1.3px,transparent 1.8px),
+    radial-gradient(620px 420px at 85% 20%,color-mix(in srgb,var(--accent) 34%,transparent),transparent 62%),
+    radial-gradient(720px 520px at 10% 90%,color-mix(in srgb,var(--secondary) 58%,transparent),transparent 62%),
+    radial-gradient(520px 420px at 55% 50%,color-mix(in srgb,var(--primary) 50%,transparent),transparent 68%),
+    linear-gradient(135deg,color-mix(in srgb,var(--secondary) 40%,var(--dark)),var(--dark));
+  background-size:28px 28px,140% 140%,140% 140%,140% 140%,100% 100%;
+  background-position:0 0,0% 0%,100% 100%,50% 50%,0 0;
+}
+html[data-anim="1"] .hero,
+html[data-anim="1"] .pagehero{
+  background-size:28px 28px,140% 140%,140% 140%,140% 140%,100% 100%;
+  animation:meshMove 20s ease-in-out infinite alternate;
+}
+
+/* ---------- PAKET 9: Latar halaman publik (bercak warna lembut + pola titik) ---------- */
+body:has(.pub-nav){
+  background:
+    radial-gradient(900px 600px at 0% 0%,color-mix(in srgb,var(--secondary) 11%,transparent),transparent 62%),
+    radial-gradient(800px 640px at 100% 38%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 62%),
+    radial-gradient(700px 600px at 0% 78%,color-mix(in srgb,var(--primary) 9%,transparent),transparent 62%),
+    radial-gradient(color-mix(in srgb,var(--text) 8%,transparent) 1px,transparent 1.5px) 0 0/24px 24px,
+    var(--bg);
+}
+
+/* ---------- PAKET 10: Tepi bawah hero melengkung + tepi lengkung di bagian berlatar ---------- */
+.hero,.pagehero{clip-path:ellipse(135% 100% at 50% 0%)}
+.band{
+  -webkit-mask:radial-gradient(60% 40px at 50% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(60% 40px at 50% 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+  mask:radial-gradient(60% 40px at 50% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(60% 40px at 50% 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+}
+
+/* ---------- PAKET 11: Kilau menyapu di kartu hero + nomor langkah memantul ---------- */
+@keyframes sweep{from{background-position:180% 0}to{background-position:-80% 0}}
+@keyframes bounceIn{0%{transform:scale(0)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.hero-card{position:relative;overflow:hidden}
+.hero-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.2) 50%,transparent 62%);background-size:250% 100%;background-position:180% 0}
+html[data-anim="1"] .hero-card::after{animation:sweep 5.5s 2s ease-in-out infinite}
+html[data-anim="1"] .step.in .num{animation:bounceIn .7s .25s cubic-bezier(.3,1.6,.5,1) backwards}
+
+/* ---------- PAKET 12: Bingkai warna berputar saat kartu disentuh ---------- */
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes spinAng{to{--ang:360deg}}
+.pcard{position:relative}
+.pcard::before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;pointer-events:none;opacity:0;transition:opacity .3s ease;
+  background:conic-gradient(from var(--ang),var(--accent),var(--secondary),var(--primary),var(--accent));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html[data-anim="1"] .pcard:hover::before{opacity:1;animation:spinAng 3s linear infinite}
+
+/* ---------- PAKET 13: Efek paralaks saat menggulir (hanya di browser yang mendukung) ---------- */
+@keyframes parY{to{translate:0 140px}}
+@keyframes parYslow{to{translate:0 70px}}
+@supports (animation-timeline:scroll()){
+  html[data-anim="1"] .hero::before{animation:drift 14s ease-in-out infinite alternate,parY linear both;animation-timeline:auto,scroll(root);animation-range:normal,0 700px}
+  html[data-anim="1"] .hero-card{animation:fadeUp .9s .25s cubic-bezier(.2,.7,.2,1) backwards,floaty 7s 1.2s ease-in-out infinite,parYslow linear both;animation-timeline:auto,auto,scroll(root);animation-range:normal,normal,0 700px}
+}
